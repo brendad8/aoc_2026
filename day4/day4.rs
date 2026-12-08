@@ -1,5 +1,5 @@
 
-use std::fs;
+// use std::fs;
 
 fn main() {
 
@@ -14,36 +14,35 @@ o??v???y
 
     for barcode in input.lines() {
 
-        println!("barcode = {barcode}");
+        //println!("barcode = {barcode}");
+        let mut pattern: Vec<u8> = barcode.as_bytes().to_vec();
 
-        let mut sub = String::new();
-        for c in barcode.chars() {
-            if sub.len() == 0 && c != '?' {
-                sub.push(c);
-            } else if sub.len() > 0 {
-                sub.push(c);
+        for _ in 0..barcode.len()
+        {
+            let mut filled_pattern = pattern.clone();
+            let mut valid_pattern = true;
+
+            for (i, c) in barcode.bytes().enumerate() {
+                if c != pattern[i] && (c != b'?' && pattern[i] != b'?') {
+                    valid_pattern = false;
+                    break;
+                } else if pattern[i] == b'?' {
+                   filled_pattern[i] = c;
+                }
             }
-        }
+            if valid_pattern {
+                let pat = std::str::from_utf8(&pattern).unwrap();
+                println!("          {pat}");
+                let filled_pat = std::str::from_utf8(&filled_pattern).unwrap();
+                println!("          {filled_pat}\n");
+            }
 
-        let sub = sub.trim_end_matches('?');
-
-        if sub.len() <= 1 {
-            println!("    sub = {sub}");
-            instructions += 1;
-        } else {
-
-           // if no ? then find smallest repeating sub
-           //
-           // else rotate and match with original barcode to fill in???
-           let mut bytes = sub.as_bytes().to_vec();
-
-           for i in 0..bytes.len() {
-               bytes.rotate_left(1);
-               println!("    sub r{i} = {}", std::str::from_utf8(&bytes).unwrap());
-           }
+            pattern.rotate_left(1);
         }
         print!("\n");
     }
 
-    println!("instructions = {instructions}\n");
+    instructions += 0;
+    println!("\ninstructions = {instructions}\n");
 }
+
